@@ -1,0 +1,12 @@
+**/node_modules
+web/.next
+dist
+.git
+.env
+.env.*
+persona/*
+!persona/example.json
+whatsapp_auth
+**/*.log
+README.md
+**/.DS_Store

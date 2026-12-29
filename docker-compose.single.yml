@@ -1,0 +1,22 @@
+# Hanya aplikasi, memakai MongoDB dari MONGODB_URI di .env (Atlas, VPS, dsb.)
+#   docker compose -f docker-compose.single.yml up -d --build
+
+services:
+  niche-daily:
+    build: .
+    image: niche-daily:latest
+    restart: unless-stopped
+    ports:
+      - "${HOST_WEB_PORT:-3000}:3000"
+    env_file: .env
+    environment:
+      API_PORT: 4000
+      PORT: 4000
+      WEB_PORT: 3000
+      WHATSAPP_AUTH_DIR: /app/whatsapp_auth
+    volumes:
+      - niche_wa_auth:/app/whatsapp_auth
+      - ./persona:/app/persona:ro
+
+volumes:
+  niche_wa_auth:

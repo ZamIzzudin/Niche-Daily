@@ -1,0 +1,17 @@
+node_modules/
+dist/
+web/.next/
+web/build/
+*.log
+.DS_Store
+**/*.js.map
+*.tsbuildinfo
+
+# Data pribadi: jangan pernah di-commit
+.env
+.env.*
+!.env.example
+persona/*
+!persona/example.json
+whatsapp_auth/
+screenshots/

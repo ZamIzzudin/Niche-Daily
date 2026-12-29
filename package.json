@@ -1,0 +1,60 @@
+{
+  "name": "niche-daily",
+  "version": "1.0.0",
+  "description": "Niche Daily - Partner-like AI WhatsApp agent with daily life, memory, and self-extending tools",
+  "main": "dist/server/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "seed": "node -r dotenv/config scripts/seed-persona.js",
+    "install:all": "npm install && npm --prefix web install",
+    "test": "npm run build:server && node scripts/run-tests.mjs",
+    "dev:server": "ts-node-dev --respawn --transpile-only server/index.ts",
+    "dev:web": "cd web && npm run dev -- -p 3001",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:web\"",
+    "test:sandbox": "node --test server/domain/tools/sandbox.test.cjs",
+    "build:server": "tsc && node -e \"require('fs').copyFileSync('server/domain/tools/sandbox_runner.cjs','dist/server/domain/tools/sandbox_runner.cjs')\"",
+    "build:web": "cd web && npm run build",
+    "build": "npm run build:server && npm run build:web",
+    "start:server": "node dist/server/index.js",
+    "start:web": "cd web && npm run start -- -p 3001",
+    "start": "npm run start:server",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "ai",
+    "whatsapp",
+    "memory",
+    "personal-assistant",
+    "partner-agent"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@hapi/boom": "^10.0.1",
+    "@whiskeysockets/baileys": "^7.1.0",
+    "axios": "^1.7.9",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "https-proxy-agent": "^9.1.0",
+    "mammoth": "^1.12.1",
+    "mongodb": "^6.12.0",
+    "pdf-parse": "^2.4.5",
+    "pino": "^9.6.0",
+    "qrcode-terminal": "^0.12.0",
+    "socks-proxy-agent": "^10.1.0",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "@types/qrcode-terminal": "^0.12.2",
+    "@types/ws": "^8.18.2",
+    "concurrently": "^9.1.2",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.7.2"
+  }
+}

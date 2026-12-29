@@ -1,0 +1,59 @@
+# Niche Daily + MongoDB. Cukup: docker compose up -d --build
+# MongoDB milik sendiri (Atlas/VPS)? Pakai docker-compose.single.yml.
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - niche_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  niche-daily:
+    build: .
+    image: niche-daily:latest
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "${HOST_WEB_PORT:-3000}:3000"
+    env_file: .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/niche-daily
+      # Tata letak port di dalam container: web 3000 (publik), API 4000 (internal)
+      API_PORT: 4000
+      PORT: 4000
+      WEB_PORT: 3000
+      WHATSAPP_AUTH_DIR: /app/whatsapp_auth
+    volumes:
+      - niche_wa_auth:/app/whatsapp_auth
+      - ./persona:/app/persona:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:4000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # Opsional: docker compose --profile camofox up -d (lalu CAMOFOX_URL=http://camofox:9377)
+  camofox:
+    image: ghcr.io/jo-inc/camofox-browser:latest
+    profiles: ["camofox"]
+    restart: unless-stopped
+    environment:
+      CAMOFOX_PORT: 9377
+      CAMOFOX_BIND_HOST: 0.0.0.0
+      CAMOFOX_ACCESS_KEY: ${CAMOFOX_ACCESS_KEY:-}
+      CAMOFOX_CRASH_REPORT_ENABLED: "false"
+    volumes:
+      - camofox_profiles:/root/.camofox
+
+volumes:
+  niche_mongo_data:
+  niche_wa_auth:
+  camofox_profiles:
